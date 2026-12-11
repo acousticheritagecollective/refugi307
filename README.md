@@ -8,9 +8,11 @@ Produced by [The Acoustic Heritage Collective](https://acousticheritagecollectiv
 
 > This is an unofficial Refugi 307 site. It is a non-commercial platform, for educational and personal use only.
 
-| Menu | Walking | Spaces of the plan |
-|---|---|---|
-| ![Title screen](01-menu.jpg) | ![Walking through the tunnels with narration](02-walk.jpg) | ![In-world sign for the former central entrance](03-spaces.jpg) |
+| Menu | Walking |
+|---|---|
+| ![Title screen](docs/screenshots/01-menu.jpg) | ![Walking through the tunnels with narration](docs/screenshots/02-walk.jpg) |
+| **Spaces of the plan** | **What was outside** |
+| ![In-world sign for the former central entrance](docs/screenshots/03-spaces.jpg) | ![Archival photo projected onto the west exit](docs/screenshots/04-exit.jpg) |
 
 ---
 
@@ -20,7 +22,8 @@ Produced by [The Acoustic Heritage Collective](https://acousticheritagecollectiv
 - **Original acoustics.** A Web Audio `ConvolverNode` uses the stereo impulse response recorded in Tunnel 03 (Marx & Klenner, 2021). Footsteps and voice each have their own dry/wet mix.
 - **Footsteps that follow your stride.** A footstep recording was cut into 14 single steps. One is triggered every 0.72 m when walking and every 0.92 m when hurrying, with random choice, pitch and level so they never sound looped. A softer "settling" step plays when you stop mid-stride.
 - **Narration with captions.** The MUHBA text is read by a clean English voice and convolved with the shelter IR. Toggle it with **Listen / Mute** or the **Space bar**. It resumes where you left it, and sentence-timed captions follow it.
-- **The 10 spaces of the Refugi 307 plan.** Toilets, generator room, water fountain, cistern, infirmary, children's room, unfinished rooms, fireplace, toilets and the former central entrance each get a sign in the 3D world. A sign fades in as you approach (by walking distance, so never through walls) and is numbered on the minimap.
+- **The 10 spaces of the MUHBA plan.** Toilets, generator room, water fountain, cistern, infirmary, children's room, unfinished rooms, fireplace, toilets and the former central entrance each get a sign in the 3D world. A sign fades in as you approach (by walking distance, so never through walls) and is numbered on the minimap.
+- **What was outside.** At each of the three exits onto Carrer Nou de la Rambla, 37 archival photographs of wartime Barcelona are projected onto the black opening at the end of the tunnel. The projection is fitted to the real arch, measured on the 3D model by casting rays along the tunnel axis, so it fills the whole opening with no black gaps. The photos play as a loop with crossfades and a slow Ken Burns zoom and pan that sweeps across the part of each photo the arch cannot show at once. A cold spill of light falls on the walls. The projection keeps running while you stay at the exit and fades away once you walk back inside.
 - **Plan minimap** oriented like the official plan, with your position and heading.
 - **Look and feel taken from the shelter.** Thin Catalan brick (red and whitewashed) on the lower walls, a hand-dug ochre rock vault, dusty floor and bare bulbs hanging from the crown. The lamps switch on around you by walking distance and flicker slightly. Titles use stencil type in bone and orange, after the painted corten doors of the site.
 - **No install, no server.** Everything is bundled, so `index.html` works from disk (`file://`) or from any static host.
@@ -53,6 +56,7 @@ refugi307/
 ├── app.js                  # bundled app (built from src/)
 ├── assets.js               # all assets embedded as base64 (built) → works on file://
 ├── fonts.css               # embedded web fonts (built)
+├── slides.js               # archival photos embedded as base64 (built, loaded lazily on file://)
 ├── favicon.ico / .png
 ├── assets/
 │   ├── refugi307.gltf          # 3D survey model of the shelter
@@ -62,6 +66,8 @@ refugi307/
 │   ├── steps.wav / steps.json  # 14 footsteps as an audio sprite + offsets
 │   ├── steps/step_01…14.wav    # the same footsteps as separate files
 │   ├── spaces.json             # the 10 spaces of the plan (EN/CA names, model coords)
+│   ├── exits.json              # the 3 exits (tunnel end + outward direction; the arch is measured at load)
+│   ├── slides/01…37.jpg        # archival photos, 1280×720, unified B&W (+ slides.json)
 │   ├── ahc-logo.png
 │   └── fonts/                  # Stardos Stencil, IBM Plex Mono (+ OFL licences)
 ├── src/
@@ -69,8 +75,10 @@ refugi307/
 │   ├── world.js       # model loading, generated floor, walkable grid, lamps, materials
 │   ├── textures.js    # procedural brick / rock / floor textures
 │   ├── audio.js       # Web Audio engine (convolver, footsteps, narration)
-│   └── spaces.js      # in-world signs for the plan's spaces
-├── tools/build_assets.py   # regenerates assets.js and fonts.css
+│   ├── spaces.js      # in-world signs for the plan's spaces
+│   └── slides.js      # exit projections: arch fitting, slideshow, Ken Burns, crossfade
+├── tools/build_assets.py   # regenerates assets.js, fonts.css and slides.js
+├── tools/process_slides.py # photo pipeline: B&W, restoration, EDSR upscaling, 1280×720
 └── docs/screenshots/
 ```
 
@@ -95,6 +103,8 @@ Run `npm run build` again after changing anything in `src/` or `assets/`.
 | Lamp brightness, spacing | `LAMP_CD` in `src/main.js`, `placeBulbs(…, spacing)` in `src/world.js` |
 | Sign texts and positions | `assets/spaces.json` |
 | Sign fade distances | `SHOW_NEAR`, `HIDE_FAR` in `src/spaces.js` |
+| Projection: trigger distances, slide timing, zoom, pan | `ENTER_DIST`, `LEAVE_DIST`, `HOLD`, `FADE`, `ZOOM`, `PAN` in `src/slides.js` |
+| Add / replace photos | run `tools/process_slides.py` on a folder of images, then `npm run build` |
 
 ## How it was made
 
@@ -113,6 +123,15 @@ The model was 3 m high and ~2.4 m wide. It is rescaled to the documented dimensi
 
 **Plan.** The MUHBA plan was registered onto the model footprint with a similarity transform fitted by chamfer matching. That fit gives the minimap orientation, the starting point (*Inici de la visita · Entrada est*) and the positions of the 10 spaces. Some spaces, such as the children's room and the fountain, are not in the survey model. Their signs sit at the nearest point of the tunnel.
 
+**Archival photos.** Each photo goes through the same pipeline:
+
+- converted to black and white, with scanned borders trimmed,
+- cleaned of JPEG artefacts and enlarged with the EDSR super-resolution model when it is small,
+- centre-cropped to 1280×720 (portrait or square photos are shown whole over a blurred copy of themselves),
+- finished with the same tone curve, local contrast, sharpening and film grain.
+
+On a web server the JPGs load directly; from disk they come from `slides.js`. Either way they load in the background after you enter the shelter.
+
 **Audio.** The IR is stereo, not B-format, so a plain `ConvolverNode` is the most faithful choice and ambisonic decoding would add nothing. The voice was synthesised with the open-source [Kokoro](https://github.com/hexgrad/kokoro) TTS model (Apache-2.0) and is fed to the convolver with a little dry signal for intelligibility. Footsteps were sliced automatically by onset detection.
 
 ## Credits
@@ -122,6 +141,7 @@ The model was 3 m high and ~2.4 m wide. It is rescaled to the documented dimensi
 - **Website Production:** [The Acoustic Heritage Collective](https://acousticheritagecollective.org/)
 - **Voice script:** [MUHBA](https://www.barcelona.cat/museuhistoria/en/heritages/museum-spaces/refugi-307), Museu d'Història de Barcelona
 - **Plan of the shelter:** MUHBA
+- **Archival photographs:** various authors and archives (original file names in `assets/slides/slides.json`). <!-- add photo credits here -->
 
 ### Third-party software and assets
 

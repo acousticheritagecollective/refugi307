@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { buildWorld, geodesicFrom, clearance, toPlan } from './world.js';
 import { ShelterAudio } from './audio.js';
 import { buildSpaces, updateSpaces } from './spaces.js';
+import { ExitProjections } from './slides.js';
 
 const $ = (s) => document.querySelector(s);
 const ui = {
@@ -20,13 +21,13 @@ async function getAssets() {
   const E = window.R307_ASSETS;
   if (E) return {
     model: E.gltf, ir: b64ToBuf(E.ir), steps: b64ToBuf(E.steps), voice: b64ToBuf(E.voice),
-    stepsMeta: E.stepsMeta, cues: E.cues, spaces: E.spaces,
+    stepsMeta: E.stepsMeta, cues: E.cues, spaces: E.spaces, exits: E.exits,
   };
   const j = async (u) => (await fetch(u)).json();
   return {
     model: 'assets/refugi307.gltf', ir: 'assets/ir_tunel03_stereo.wav', steps: 'assets/steps.wav',
     voice: 'assets/narration.mp3', stepsMeta: await j('assets/steps.json'), cues: await j('assets/narration_cues.json'),
-    spaces: await j('assets/spaces.json'),
+    spaces: await j('assets/spaces.json'), exits: await j('assets/exits.json'),
   };
 }
 
@@ -64,7 +65,7 @@ addEventListener('resize', () => {
 
 // ---------- state ----------
 const audio = new ShelterAudio();
-let world = null, assets = null, cues = [], signs = null;
+let world = null, assets = null, cues = [], signs = null, projections = null, signsAllowed = true;
 const player = { x: 0, z: 0, yaw: 0, pitch: 0, vx: 0, vz: 0, traveled: 0, phase: 0, stepIdx: 0, idle: 0 };
 const EYE = 1.6, RADIUS = 0.32;
 let running = false, locked = false, started = false;
@@ -81,6 +82,7 @@ let lookTouch = null;
     player.x = world.start.x; player.z = world.start.z; player.yaw = world.start.yaw;
     ui.status.textContent = 'Placing the plan…';
     signs = await buildSpaces(scene, world, assets.spaces || []);
+    projections = new ExitProjections(scene, world, assets.exits || []);
     drawMapBase();
     ui.status.textContent = 'Ready';
     ui.enter.disabled = false;
@@ -118,6 +120,7 @@ ui.enter.addEventListener('click', async () => {
     audio.onVoiceEnd = () => setListen(false);
   }
   await audio.resume();
+  projections?.load(); // archival photos for the exits, loaded in the background
   started = true;
   ui.intro.classList.add('hidden'); ui.hud.classList.remove('hidden');
   ui.enter.querySelector('.label').textContent = 'Resume';
@@ -374,7 +377,8 @@ function frame() {
     }
     updateLights(dt);
     // signs stay hidden on the title screen and until the visitor takes the first steps
-    if (signs) updateSpaces(signs, world, camera, dt, started && player.traveled > 0.6);
+    if (projections && started) projections.update(dt, player, (ok) => (signsAllowed = ok));
+    if (signs) updateSpaces(signs, world, camera, dt, started && player.traveled > 0.6 && signsAllowed);
     drawMap();
     updateCaption();
   }
@@ -384,8 +388,8 @@ function frame() {
 requestAnimationFrame(frame);
 
 // for debugging / screenshots
-window.__r307 = {
-  player, camera, get world() { return world; }, get signs() { return signs; }, audio, setRunning: (v) => (running = v),
+window.__r307 = { THREE,
+  player, camera, get world() { return world; }, get signs() { return signs; }, get projections() { return projections; }, audio, setRunning: (v) => (running = v),
   // headless test helper: walk with given keys for `sec` seconds of simulated time
   simulate(sec, codes = ['KeyW']) { codes.forEach((c) => (keys[c] = true)); for (let t = 0; t < sec; t += 1 / 30) updatePlayer(1 / 30); codes.forEach((c) => (keys[c] = false)); return { x: player.x, z: player.z, traveled: player.traveled, steps: player.stepIdx }; },
 };

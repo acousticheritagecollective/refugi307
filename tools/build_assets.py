@@ -12,6 +12,7 @@ data = {
     'stepsMeta': json.loads((A / 'steps.json').read_text()),
     'cues': json.loads((A / 'narration_cues.json').read_text()),
     'spaces': json.loads((A / 'spaces.json').read_text()),
+    'exits': json.loads((A / 'exits.json').read_text()),
 }
 (root / 'assets.js').write_text('window.R307_ASSETS=' + json.dumps(data, separators=(',', ':')) + ';\n')
 faces = [('Stardos Stencil', 400, 'stardos-stencil-latin-400-normal.woff2'), ('Stardos Stencil', 700, 'stardos-stencil-latin-700-normal.woff2'),
@@ -19,3 +20,18 @@ faces = [('Stardos Stencil', 400, 'stardos-stencil-latin-400-normal.woff2'), ('S
 css = ''.join(f"@font-face{{font-family:'{f}';font-weight:{w};font-style:normal;font-display:swap;src:url(data:font/woff2;base64,{b64('fonts/'+fn)}) format('woff2');}}\n" for f, w, fn in faces)
 (root / 'fonts.css').write_text(css)
 print('assets.js', (root / 'assets.js').stat().st_size, 'fonts.css', (root / 'fonts.css').stat().st_size)
+
+# archival photos for the exit projections → slides.js (loaded lazily by the app)
+sl = A / 'slides'
+if (sl / 'slides.json').exists():
+    from PIL import Image, ImageStat
+    items = []
+    for e in json.loads((sl / 'slides.json').read_text()):
+        f = sl / e['file']
+        mean = ImageStat.Stat(Image.open(f).convert('L').resize((32, 18))).mean[0] / 255
+        items.append({'data': 'data:image/jpeg;base64,' + base64.b64encode(f.read_bytes()).decode(), 'mean': round(mean, 3)})
+    meta = json.loads((sl / 'slides.json').read_text())
+    for e, it in zip(meta, items): e['mean'] = it['mean']
+    (sl / 'slides.json').write_text(json.dumps(meta, indent=1, ensure_ascii=False))
+    (root / 'slides.js').write_text('window.R307_SLIDES=' + json.dumps(items, separators=(',', ':')) + ';\n')
+    print('slides.js', (root / 'slides.js').stat().st_size, len(items), 'photos')

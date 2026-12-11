@@ -1,0 +1,29 @@
+[
+ {
+  "id": "east",
+  "name": "East entrance",
+  "x": 56.791,
+  "z": -64.432,
+  "dx": 0.3014,
+  "dz": -0.9535,
+  "width": 1.28
+ },
+ {
+  "id": "central",
+  "name": "Former central entrance",
+  "x": 6.826,
+  "z": -18.594,
+  "dx": -0.8037,
+  "dz": -0.595,
+  "width": 0.77
+ },
+ {
+  "id": "west",
+  "name": "West entrance",
+  "x": -65.029,
+  "z": 35.073,
+  "dx": -0.8186,
+  "dz": -0.5743,
+  "width": 1.05
+ }
+]
