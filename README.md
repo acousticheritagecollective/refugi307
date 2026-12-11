@@ -1,24 +1,141 @@
-# Refugi 307 — aural experience
+# REFUGI 307 — Aural experience
 
-Abre `index.html` directamente (doble clic) o súbelo a cualquier hosting estático. No necesita servidor ni conexión: three.js, fuentes y audio van incluidos.
+**Aural experience walking through the original acoustics of the Refugi 307.**
 
-## Estructura
-- `index.html` — página, estilos y textos (título, créditos, nota legal).
-- `app.js` — motor compilado (three.js r170 + Web Audio). Código fuente en `src/`.
-- `assets.js`, `fonts.css` — copias embebidas de `assets/` para que funcione con `file://`.
-- `assets/`
-  - `refugi307.gltf` — modelo 3D usado (refugi2.gltf).
-  - `ir_tunel03_stereo.wav` — Impulse Response original (Marx & Klenner, 2021).
-  - `narration.mp3` + `narration_cues.json` — voz en inglés (texto MUHBA) y subtítulos.
-  - `steps.wav` + `steps.json` — los 14 pasos cortados (sprite) · `steps/step_01..14.wav` sueltos.
-  - `spaces.json` — los 10 espacios del plano MUHBA (nombre en inglés y catalán, posición en el modelo).
-  - `ahc-logo.png` — logo de The Acoustic Heritage Collective en naranja. `favicon.ico` / `favicon.png` en la raíz.
+A first-person web experience of Refugi 307, an air-raid shelter dug by the people of Poble Sec (Barcelona) during the Spanish Civil War. You walk through a 3D survey model of the tunnels. Every sound you hear (your footsteps and the English narration) is convolved in real time with an **impulse response recorded inside the shelter**, so you hear how the space really sounds.
 
-## Recompilar tras cambiar `src/` o `assets/`
-    npm install
-    npm run build
+Produced by [The Acoustic Heritage Collective](https://acousticheritagecollective.org/).
 
-## Ajustes rápidos
-- Escala del modelo: `SCALE_XZ` / `SCALE_Y` en `src/world.js` (ahora 0.9 / 0.72 → bóveda de ~2,15 m).
-- Mezcla seca/convolucionada: ganancias `vDry`, `vSend`, `sDry`, `sSend` en `src/audio.js`.
-- Intensidad de las bombillas: `LAMP_CD` en `src/main.js`.
+> This is an unofficial Refugi 307 site. It is a non-commercial platform, for educational and personal use only.
+
+| Menu | Walking | Spaces of the plan |
+|---|---|---|
+| ![Title screen](docs/screenshots/01-menu.jpg) | ![Walking through the tunnels with narration](docs/screenshots/02-walk.jpg) | ![In-world sign for the former central entrance](docs/screenshots/03-spaces.jpg) |
+
+---
+
+## Features
+
+- **First-person walk** through nearly 400 m of tunnels, built from the 3D survey of Refugi 307. Collisions follow the real shape of the galleries.
+- **Original acoustics.** A Web Audio `ConvolverNode` uses the stereo impulse response recorded in Tunnel 03 (Marx & Klenner, 2021). Footsteps and voice each have their own dry/wet mix.
+- **Footsteps that follow your stride.** A footstep recording was cut into 14 single steps. One is triggered every 0.72 m when walking and every 0.92 m when hurrying, with random choice, pitch and level so they never sound looped. A softer "settling" step plays when you stop mid-stride.
+- **Narration with captions.** The MUHBA text is read by a clean English voice and convolved with the shelter IR. Toggle it with **Listen / Mute** or the **Space bar**. It resumes where you left it, and sentence-timed captions follow it.
+- **The 10 spaces of the MUHBA plan.** Toilets, generator room, water fountain, cistern, infirmary, children's room, unfinished rooms, fireplace, toilets and the former central entrance each get a sign in the 3D world. A sign fades in as you approach (by walking distance, so never through walls) and is numbered on the minimap.
+- **Plan minimap** oriented like the official plan, with your position and heading.
+- **Look and feel taken from the shelter.** Thin Catalan brick (red and whitewashed) on the lower walls, a hand-dug ochre rock vault, dusty floor and bare bulbs hanging from the crown. The lamps switch on around you by walking distance and flicker slightly. Titles use stencil type in bone and orange, after the painted corten doors of the site.
+- **No install, no server.** Everything is bundled, so `index.html` works from disk (`file://`) or from any static host.
+- **Desktop and mobile:** mouse and keyboard, or touch with a virtual joystick.
+
+## Controls
+
+| Action | Desktop | Touch |
+|---|---|---|
+| Walk | `W` `A` `S` `D` / arrow keys | Left thumb (virtual joystick) |
+| Look around | Mouse (pointer lock) | Right thumb drag |
+| Walk faster | `Shift` | Push the joystick to its edge |
+| Listen / Mute narration | `Space` or `L`, or the button | Button |
+| Show / hide plan | `M` | — |
+| Pause / credits | `Esc` | **Info** button |
+
+Headphones are recommended.
+
+## Run it
+
+**Locally:** download or clone the repo and open `index.html` in a modern browser (Chrome, Edge, Firefox or Safari).
+
+**GitHub Pages:** push the repository, then go to *Settings → Pages → Deploy from a branch* and select the branch and the `/ (root)` folder. The site needs no build step to deploy, because the built files are committed.
+
+## Project structure
+
+```
+refugi307/
+├── index.html              # page, styles, title screen, credits, HUD
+├── app.js                  # bundled app (built from src/)
+├── assets.js               # all assets embedded as base64 (built) → works on file://
+├── fonts.css               # embedded web fonts (built)
+├── favicon.ico / .png
+├── assets/
+│   ├── refugi307.gltf          # 3D survey model of the shelter
+│   ├── ir_tunel03_stereo.wav   # impulse response, Tunnel 03 (stereo)
+│   ├── narration.mp3           # English narration (MUHBA text)
+│   ├── narration_cues.json     # caption timings, one entry per sentence
+│   ├── steps.wav / steps.json  # 14 footsteps as an audio sprite + offsets
+│   ├── steps/step_01…14.wav    # the same footsteps as separate files
+│   ├── spaces.json             # the 10 spaces of the plan (EN/CA names, model coords)
+│   ├── ahc-logo.png
+│   └── fonts/                  # Stardos Stencil, IBM Plex Mono (+ OFL licences)
+├── src/
+│   ├── main.js        # renderer, player, input, lights, minimap, captions
+│   ├── world.js       # model loading, generated floor, walkable grid, lamps, materials
+│   ├── textures.js    # procedural brick / rock / floor textures
+│   ├── audio.js       # Web Audio engine (convolver, footsteps, narration)
+│   └── spaces.js      # in-world signs for the plan's spaces
+├── tools/build_assets.py   # regenerates assets.js and fonts.css
+└── docs/screenshots/
+```
+
+## Development
+
+Requirements: Node 18+ and Python 3.
+
+```bash
+npm install
+npm run build      # = python3 tools/build_assets.py && esbuild → app.js
+```
+
+Run `npm run build` again after changing anything in `src/` or `assets/`.
+
+### Quick tweaks
+
+| What | Where |
+|---|---|
+| Model scale (height / width) | `SCALE_XZ`, `SCALE_Y` in `src/world.js` (0.9 / 0.72 gives a ~2.15 m crown and ~2 m width) |
+| Dry / convolved balance | `vDry`, `vSend` (voice) and `sDry`, `sSend` (steps) in `src/audio.js` |
+| Stride length, walking speed | `updatePlayer()` in `src/main.js` |
+| Lamp brightness, spacing | `LAMP_CD` in `src/main.js`, `placeBulbs(…, spacing)` in `src/world.js` |
+| Sign texts and positions | `assets/spaces.json` |
+| Sign fade distances | `SHOW_NEAR`, `HIDE_FAR` in `src/spaces.js` |
+
+## How it was made
+
+**3D.** The survey model (`refugi2.gltf`) holds the vaults and walls but no floor. At load time the floor is generated from the vault footprint, which also gives a 10 cm walkable grid. A distance field on that grid drives:
+
+- collisions with sliding along the walls,
+- floor darkening near the walls,
+- lamp placement along the tunnel centrelines,
+- a walking-distance map, so lamps and signs only switch on when you could actually reach them.
+
+The model was 3 m high and ~2.4 m wide. It is rescaled to the documented dimensions of the shelter (2.10 m high, 1.5–2 m wide, ~400 m of tunnels). Materials are one triplanar shader with procedural textures:
+
+- brick lining up to an irregular height, sometimes whitewashed,
+- pick-marked sandstone vault with lime-washed zones,
+- floor with grime at the foot of the walls.
+
+**Plan.** The MUHBA plan was registered onto the model footprint with a similarity transform fitted by chamfer matching. That fit gives the minimap orientation, the starting point (*Inici de la visita · Entrada est*) and the positions of the 10 spaces. Some spaces, such as the children's room and the fountain, are not in the survey model. Their signs sit at the nearest point of the tunnel.
+
+**Audio.** The IR is stereo, not B-format, so a plain `ConvolverNode` is the most faithful choice and ambisonic decoding would add nothing. The voice was synthesised with the open-source [Kokoro](https://github.com/hexgrad/kokoro) TTS model (Apache-2.0) and is fed to the convolver with a little dry signal for intelligibility. Footsteps were sliced automatically by onset detection.
+
+## Credits
+
+- **Impulse Response Recording:** Emilio Marx and Mathias Klenner (2021)
+- **3D modeling:** Joan Lavandeira, Servei d'Arqueologia de Barcelona (ICUB), GLOBAL GEOMÀTICA SL ([CC Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/))
+- **Website Production:** [The Acoustic Heritage Collective](https://acousticheritagecollective.org/)
+- **Voice script:** [MUHBA](https://www.barcelona.cat/museuhistoria/en/heritages/museum-spaces/refugi-307), Museu d'Història de Barcelona
+- **Plan of the shelter:** MUHBA
+
+### Third-party software and assets
+
+- [three.js](https://threejs.org/) r170, MIT
+- [esbuild](https://esbuild.github.io/), MIT
+- [Stardos Stencil](https://fonts.google.com/specimen/Stardos+Stencil) and [IBM Plex Mono](https://github.com/IBM/plex), SIL Open Font License 1.1
+- Narration voice generated with [Kokoro-82M](https://github.com/hexgrad/kokoro), Apache-2.0
+
+## Licence
+
+The 3D model is © its authors and licensed under CC BY 4.0. The impulse response, the narration text and the plan belong to their respective authors and are used here for non-commercial, educational purposes.
+
+<!-- Add the licence you choose for the website code here (e.g. MIT) and a LICENSE file. -->
+
+---
+
+*This is an unofficial Refugi 307 site. It is a non-commercial platform, for educational and personal use only.*
