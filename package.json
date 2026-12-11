@@ -1,0 +1,9 @@
+{
+  "name": "refugi307",
+  "private": true,
+  "description": "Aural experience walking through the original acoustics of the Refugi 307",
+  "scripts": {
+    "build": "python3 tools/build_assets.py && esbuild src/main.js --bundle --minify --format=iife --target=es2020 --outfile=app.js"
+  },
+  "devDependencies": { "three": "0.170.0", "esbuild": "^0.24.0" }
+}
