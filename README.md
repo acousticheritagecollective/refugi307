@@ -10,7 +10,7 @@ Produced by [The Acoustic Heritage Collective](https://acousticheritagecollectiv
 
 | Menu | Walking | Spaces of the plan |
 |---|---|---|
-| ![Title screen](docs/screenshots/01-menu.jpg) | ![Walking through the tunnels with narration](docs/screenshots/02-walk.jpg) | ![In-world sign for the former central entrance](docs/screenshots/03-spaces.jpg) |
+| ![Title screen](01-menu.jpg) | ![Walking through the tunnels with narration](02-walk.jpg) | ![In-world sign for the former central entrance](03-spaces.jpg) |
 
 ---
 
