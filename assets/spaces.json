@@ -1,0 +1,72 @@
+[
+ {
+  "n": 1,
+  "en": "Toilets",
+  "ca": "Lavabos",
+  "x": 53.31,
+  "z": -59.79
+ },
+ {
+  "n": 2,
+  "en": "Generator room",
+  "ca": "Espai per a l'equip electrogen",
+  "x": 27.36,
+  "z": 0.78
+ },
+ {
+  "n": 3,
+  "en": "Water fountain",
+  "ca": "Font",
+  "x": 35.13,
+  "z": 9.88
+ },
+ {
+  "n": 4,
+  "en": "Cistern and cover",
+  "ca": "Cisterna i tapa",
+  "x": 30.31,
+  "z": 7.14
+ },
+ {
+  "n": 5,
+  "en": "Infirmary",
+  "ca": "Infermeria",
+  "x": 27.79,
+  "z": 16.32
+ },
+ {
+  "n": 6,
+  "en": "Children's room",
+  "ca": "Sala d'infants",
+  "x": 4.38,
+  "z": 36.47
+ },
+ {
+  "n": 7,
+  "en": "Unfinished rooms beside the children's room",
+  "ca": "Sales inacabades al costat de la sala d'infants",
+  "x": -5.38,
+  "z": 42.99
+ },
+ {
+  "n": 8,
+  "en": "Fireplace",
+  "ca": "Llar de foc",
+  "x": -25.01,
+  "z": 61.18
+ },
+ {
+  "n": 9,
+  "en": "Toilets",
+  "ca": "Lavabos",
+  "x": -46.92,
+  "z": 53.81
+ },
+ {
+  "n": 10,
+  "en": "Former central entrance",
+  "ca": "Antiga entrada central",
+  "x": 8.24,
+  "z": -17.95
+ }
+]
