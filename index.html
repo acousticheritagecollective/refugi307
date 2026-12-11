@@ -46,6 +46,16 @@
   .title .num { display: block; font-size: clamp(110px, 15vw, 210px); color: var(--orange); letter-spacing: -.01em; margin-top: -.02em;
     filter: url(#rough); }
   .title .refugi { filter: url(#rough); }
+  .brand { justify-content: space-between; }
+  .lang { display: inline-flex; border: 1px solid rgba(236,230,218,.35); }
+  .lang button { appearance: none; border: 0; background: transparent; color: rgba(236,230,218,.7); font-family: var(--mono); font-size: 11px;
+    letter-spacing: .14em; padding: 6px 10px; cursor: pointer; }
+  .lang button + button { border-left: 1px solid rgba(236,230,218,.35); }
+  .lang button[aria-pressed="true"] { background: var(--orange); color: var(--ink); }
+  .lang button:hover:not([aria-pressed="true"]) { color: var(--bone); }
+  .lang button:focus-visible { outline: 2px solid var(--bone); outline-offset: 2px; }
+  #hud .lang { pointer-events: auto; position: absolute; left: 22px; top: 140px; background: rgba(12,8,5,.6); }
+  @media (pointer: fine) { #hud .lang { top: 100px; } }
   .tag { font-size: 15px; line-height: 1.5; max-width: 34ch; color: var(--bone); margin: 0; }
   .tag em { font-style: normal; color: var(--orange); }
 
@@ -138,24 +148,25 @@
     <div class="brand">
       <a href="https://acousticheritagecollective.org/" target="_blank" rel="noopener" aria-label="The Acoustic Heritage Collective"><img src="assets/ahc-logo.png" alt="The Acoustic Heritage Collective" onerror="this.parentNode.remove(); document.getElementById('ahc-wordmark').hidden=false;"></a>
       <div id="ahc-wordmark" class="wordmark" hidden>The Acoustic<br>Heritage Collective</div>
+      <div class="lang" role="group" aria-label="Language / Idioma"><button data-lang="en" aria-pressed="true" lang="en">EN</button><button data-lang="ca" aria-pressed="false" lang="ca">CA</button></div>
     </div>
 
     <h1 class="title" id="ttl"><span class="refugi">REFUGI</span><span class="num">307</span></h1>
-    <p class="tag">Aural experience walking through the <em>original acoustics</em> of the Refugi 307</p>
+    <p class="tag" data-i18n-html="tag">Aural experience walking through the <em>original acoustics</em> of the Refugi 307</p>
 
     <div class="cta">
       <button class="btn" id="enter" disabled><span class="label">Loading…</span></button>
       <span id="status">Preparing</span>
     </div>
     <div class="credits">
-      <h2>Credits</h2>
+      <h2 data-i18n="credits">Credits</h2>
       <dl>
-        <dt>Impulse Response Recording</dt><dd>Emilio Marx and Mathias Klenner (2021)</dd>
-        <dt>3D modeling</dt><dd>Joan Lavandeira, Servei d'Arqueologia de Barcelona (ICUB), GLOBAL GEOMÀTICA SL (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC Attribution 4.0 International</a>)</dd>
-        <dt>Website Production</dt><dd><a href="https://acousticheritagecollective.org/" target="_blank" rel="noopener">The Acoustic Heritage Collective</a></dd>
-        <dt>Voice script</dt><dd><a href="https://www.barcelona.cat/museuhistoria/en/heritages/museum-spaces/refugi-307" target="_blank" rel="noopener">MUHBA</a></dd>
+        <dt data-i18n="c_ir">Impulse Response Recording</dt><dd data-i18n="c_ir_who">Emilio Marx and Mathias Klenner (2021)</dd>
+        <dt data-i18n="c_3d">3D modeling</dt><dd>Joan Lavandeira, Servei d'Arqueologia de Barcelona (ICUB), GLOBAL GEOMÀTICA SL (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC Attribution 4.0 International</a>)</dd>
+        <dt data-i18n="c_web">Website Production</dt><dd><a href="https://acousticheritagecollective.org/" target="_blank" rel="noopener">The Acoustic Heritage Collective</a></dd>
+        <dt data-i18n="c_voice">Voice script</dt><dd><a id="muhba-link" href="https://www.barcelona.cat/museuhistoria/en/heritages/museum-spaces/refugi-307" target="_blank" rel="noopener">MUHBA</a></dd>
       </dl>
-      <p class="disclaimer">This is an unofficial Refugi 307 site. It is a non-commercial platform, for educational and personal use only.</p>
+      <p class="disclaimer" data-i18n="disclaimer">This is an unofficial Refugi 307 site. It is a non-commercial platform, for educational and personal use only.</p>
     </div>
   </div>
   <div></div>
@@ -164,12 +175,13 @@
 <div id="hud" class="hidden">
   <div class="hud-title" aria-hidden="true"><span class="r">REFUGI</span><span class="n">307</span></div>
   <button id="pausebtn">Info</button>
+  <div class="lang" role="group" aria-label="Language / Idioma"><button data-lang="en" aria-pressed="true" lang="en">EN</button><button data-lang="ca" aria-pressed="false" lang="ca">CA</button></div>
   <canvas id="minimap" aria-label="Plan of the shelter with your position"></canvas>
-  <div class="map-label">Plan · <span class="kbd-only">M</span></div>
+  <div class="map-label"><span data-i18n="plan">Plan</span> · <span class="kbd-only">M</span></div>
   <div class="crosshair"></div>
   <div id="caption" aria-live="polite"></div>
-  <button class="btn" id="listen" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="label">Listen</span><span class="key kbd-only">(Space bar)</span></button>
-  <div id="hint"><span class="kbd-only">WASD · mouse · Shift to hurry · Esc for info</span><span class="touch-only">Left thumb to walk · right thumb to look</span></div>
+  <button class="btn" id="listen" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="label">Listen</span><span class="key kbd-only" data-i18n="space">(Space bar)</span></button>
+  <div id="hint"><span class="kbd-only" data-i18n="hint_kbd">WASD · mouse · Shift to hurry · Esc for info</span><span class="touch-only" data-i18n="hint_touch">Left thumb to walk · right thumb to look</span></div>
   <a class="credit-mini" href="https://acousticheritagecollective.org/" target="_blank" rel="noopener" aria-label="The Acoustic Heritage Collective"><img src="assets/ahc-logo.png" alt="The Acoustic Heritage Collective"></a>
 </div>
 <div id="stick"><div class="knob"></div></div>

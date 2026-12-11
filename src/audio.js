@@ -12,7 +12,7 @@ export class ShelterAudio {
     this.onVoiceEnd = () => {};
   }
 
-  async init(data) {
+  async init(data, lang = 'en') {
     const AC = window.AudioContext || window.webkitAudioContext;
     const ctx = (this.ctx = new AC({ latencyHint: 'interactive' }));
     this.master = ctx.createGain(); this.master.gain.value = 0.9;
@@ -20,9 +20,10 @@ export class ShelterAudio {
     comp.threshold.value = -10; comp.ratio.value = 3; comp.attack.value = 0.005; comp.release.value = 0.2;
     this.master.connect(comp).connect(ctx.destination);
 
-    const [ir, steps, voice] = await Promise.all([
-      this.decode(data.ir), this.decode(data.steps), this.decode(data.voice),
+    const [ir, steps, voiceEn, voiceCa] = await Promise.all([
+      this.decode(data.ir), this.decode(data.steps), this.decode(data.voices.en), this.decode(data.voices.ca),
     ]);
+    this.voices = { en: voiceEn, ca: voiceCa };
     this.convolver = ctx.createConvolver();
     this.convolver.normalize = true;
     this.convolver.buffer = ir;
@@ -31,7 +32,7 @@ export class ShelterAudio {
 
     this.steps.buffer = steps;
     this.steps.slices = data.stepsMeta;
-    this.voice.buffer = voice;
+    this.voice.buffer = this.voices[lang] || voiceEn;
 
     // voice bus: mostly convolved, a little dry for intelligibility
     this.voiceBus = ctx.createGain(); this.voiceBus.gain.value = 1;
@@ -79,6 +80,13 @@ export class ShelterAudio {
   }
 
   // ---- narration (Listen / Mute) ----
+  setLanguage(lang) {
+    if (!this.voices?.[lang]) return;
+    this.mute();
+    this.voice.buffer = this.voices[lang];
+    this.voice.offset = 0; // the two readings have different timings: start from the beginning
+  }
+
   get voicePosition() {
     const V = this.voice;
     if (!V.playing) return V.offset;

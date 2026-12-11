@@ -3,6 +3,7 @@ import { buildWorld, geodesicFrom, clearance, toPlan } from './world.js';
 import { ShelterAudio } from './audio.js';
 import { buildSpaces, updateSpaces } from './spaces.js';
 import { ExitProjections } from './slides.js';
+import { STRINGS, initialLang, applyLang } from './i18n.js';
 
 const $ = (s) => document.querySelector(s);
 const ui = {
@@ -20,13 +21,15 @@ function b64ToBuf(b64) {
 async function getAssets() {
   const E = window.R307_ASSETS;
   if (E) return {
-    model: E.gltf, ir: b64ToBuf(E.ir), steps: b64ToBuf(E.steps), voice: b64ToBuf(E.voice),
-    stepsMeta: E.stepsMeta, cues: E.cues, spaces: E.spaces, exits: E.exits,
+    model: E.gltf, ir: b64ToBuf(E.ir), steps: b64ToBuf(E.steps),
+    voices: { en: b64ToBuf(E.voice), ca: b64ToBuf(E.voiceCa) },
+    stepsMeta: E.stepsMeta, cues: { en: E.cues, ca: E.cuesCa }, spaces: E.spaces, exits: E.exits,
   };
   const j = async (u) => (await fetch(u)).json();
   return {
     model: 'assets/refugi307.gltf', ir: 'assets/ir_tunel03_stereo.wav', steps: 'assets/steps.wav',
-    voice: 'assets/narration.mp3', stepsMeta: await j('assets/steps.json'), cues: await j('assets/narration_cues.json'),
+    voices: { en: 'assets/narration.mp3', ca: 'assets/narration_ca.mp3' }, stepsMeta: await j('assets/steps.json'),
+    cues: { en: await j('assets/narration_cues.json'), ca: await j('assets/narration_ca_cues.json') },
     spaces: await j('assets/spaces.json'), exits: await j('assets/exits.json'),
   };
 }
@@ -65,7 +68,7 @@ addEventListener('resize', () => {
 
 // ---------- state ----------
 const audio = new ShelterAudio();
-let world = null, assets = null, cues = [], signs = null, projections = null, signsAllowed = true;
+let world = null, assets = null, cues = [], cuesByLang = {}, signs = null, projections = null, signsAllowed = true;
 const player = { x: 0, z: 0, yaw: 0, pitch: 0, vx: 0, vz: 0, traveled: 0, phase: 0, stepIdx: 0, idle: 0 };
 const EYE = 1.6, RADIUS = 0.32;
 let running = false, locked = false, started = false;
@@ -73,24 +76,46 @@ const keys = {};
 const touchMove = { x: 0, y: 0, id: null, ox: 0, oy: 0 };
 let lookTouch = null;
 
+// ---------- language ----------
+let lang = initialLang();
+let enterState = 'loading', statusKey = 'preparing', statusExtra = '';
+const T = (k) => STRINGS[lang][k] ?? STRINGS.en[k] ?? k;
+function setStatus(k, extra = '') { statusKey = k; statusExtra = extra; ui.status.textContent = T(k) + extra; }
+function setEnter(k) { enterState = k; ui.enter.querySelector('.label').textContent = T(k); }
+function setLang(l) {
+  if (!STRINGS[l]) return;
+  const changed = l !== lang; lang = l;
+  applyLang(lang);
+  setStatus(statusKey, statusExtra); setEnter(enterState);
+  ui.listenLabel.textContent = T(audio.voice.playing ? 'mute' : 'listen');
+  cues = cuesByLang[lang] || [];
+  lastCue = -1;
+  if (changed && audio.ready) { audio.setLanguage(lang); setListen(false); }
+}
+document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', (e) => {
+  e.stopPropagation(); b.blur(); setLang(b.dataset.lang);
+}));
+applyLang(lang); setStatus('preparing'); setEnter('loading');
+
 // ---------- loading ----------
 (async function boot() {
   try {
     assets = await getAssets();
-    cues = splitCues(assets.cues || []);
-    world = await buildWorld(scene, assets.model, (s) => (ui.status.textContent = s));
+    cuesByLang = { en: splitCues(assets.cues.en || []), ca: splitCues(assets.cues.ca || []) };
+    cues = cuesByLang[lang];
+    world = await buildWorld(scene, assets.model, (s) => setStatus(s));
     player.x = world.start.x; player.z = world.start.z; player.yaw = world.start.yaw;
-    ui.status.textContent = 'Placing the plan…';
+    setStatus('placing');
     signs = await buildSpaces(scene, world, assets.spaces || []);
     projections = new ExitProjections(scene, world, assets.exits || []);
     drawMapBase();
-    ui.status.textContent = 'Ready';
+    setStatus('ready');
     ui.enter.disabled = false;
-    ui.enter.querySelector('.label').textContent = 'Enter the shelter';
+    setEnter('enter');
     document.body.classList.add('ready');
   } catch (e) {
     console.error(e);
-    ui.status.textContent = 'Could not load the shelter: ' + e.message;
+    setStatus('failed', e.message);
   }
 })();
 
@@ -99,7 +124,7 @@ function splitCues(raw) {
   const out = [];
   for (const [t0, t1, text] of raw) {
     const parts = []; let cur = '';
-    for (const w of text.split(/(?<=,)\s+|\s+(?=including)|(?<=:)\s+/)) {
+    for (const w of text.split(/(?<=,)\s+|\s+(?=including|com ara)|(?<=:)\s+/)) {
       if ((cur + ' ' + w).trim().length > 115 && cur) { parts.push(cur.trim()); cur = w; } else cur = (cur + ' ' + w).trim();
     }
     if (cur) parts.push(cur);
@@ -115,15 +140,15 @@ const isTouch = matchMedia('(pointer: coarse)').matches;
 ui.enter.addEventListener('click', async () => {
   if (!world) return;
   if (!audio.ready) {
-    ui.enter.querySelector('.label').textContent = 'Opening the doors…';
-    await audio.init(assets);
+    setEnter('opening');
+    await audio.init(assets, lang);
     audio.onVoiceEnd = () => setListen(false);
   }
   await audio.resume();
   projections?.load(); // archival photos for the exits, loaded in the background
   started = true;
   ui.intro.classList.add('hidden'); ui.hud.classList.remove('hidden');
-  ui.enter.querySelector('.label').textContent = 'Resume';
+  setEnter('resume');
   if (!isTouch) ui.canvas.requestPointerLock?.();
   running = true;
   setTimeout(() => ui.hint.classList.add('fade'), 9000);
@@ -145,7 +170,7 @@ $('#pausebtn')?.addEventListener('click', pause);
 function setListen(on) {
   ui.listen.classList.toggle('on', on);
   ui.listen.setAttribute('aria-pressed', on);
-  ui.listenLabel.textContent = on ? 'Mute' : 'Listen';
+  ui.listenLabel.textContent = T(on ? 'mute' : 'listen');
   if (!on) ui.caption.classList.remove('show');
 }
 ui.listen.addEventListener('click', (e) => {

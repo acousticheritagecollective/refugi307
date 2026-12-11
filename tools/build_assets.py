@@ -9,8 +9,10 @@ data = {
     'ir': b64('ir_tunel03_stereo.wav'),
     'steps': b64('steps.wav'),
     'voice': b64('narration.mp3'),
+    'voiceCa': b64('narration_ca.mp3'),
     'stepsMeta': json.loads((A / 'steps.json').read_text()),
     'cues': json.loads((A / 'narration_cues.json').read_text()),
+    'cuesCa': json.loads((A / 'narration_ca_cues.json').read_text()),
     'spaces': json.loads((A / 'spaces.json').read_text()),
     'exits': json.loads((A / 'exits.json').read_text()),
 }

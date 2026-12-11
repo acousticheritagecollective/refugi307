@@ -26,6 +26,7 @@ Produced by [The Acoustic Heritage Collective](https://acousticheritagecollectiv
 - **What was outside.** At each of the three exits onto Carrer Nou de la Rambla, 37 archival photographs of wartime Barcelona are projected onto the black opening at the end of the tunnel. The projection is fitted to the real arch, measured on the 3D model by casting rays along the tunnel axis, so it fills the whole opening with no black gaps. The photos play as a loop with crossfades and a slow Ken Burns zoom and pan that sweeps across the part of each photo the arch cannot show at once. A cold spill of light falls on the walls. The projection keeps running while you stay at the exit and fades away once you walk back inside.
 - **Plan minimap** oriented like the official plan, with your position and heading.
 - **Look and feel taken from the shelter.** Thin Catalan brick (red and whitewashed) on the lower walls, a hand-dug ochre rock vault, dusty floor and bare bulbs hanging from the crown. The lamps switch on around you by walking distance and flicker slightly. Titles use stencil type in bone and orange, after the painted corten doors of the site.
+- **English / Català.** An **EN | CA** switch on the title screen (and in the HUD on touch devices) translates the interface and credits and swaps the narration and captions for a Catalan reading, also convolved with the shelter IR. The choice is remembered. You can also link straight to a language with `?lang=ca` or `?lang=en`, and Catalan browsers open in Catalan by default. The in-world signs already show both the English and the original Catalan names.
 - **No install, no server.** Everything is bundled, so `index.html` works from disk (`file://`) or from any static host.
 - **Desktop and mobile:** mouse and keyboard, or touch with a virtual joystick.
 
@@ -63,6 +64,7 @@ refugi307/
 │   ├── ir_tunel03_stereo.wav   # impulse response, Tunnel 03 (stereo)
 │   ├── narration.mp3           # English narration (MUHBA text)
 │   ├── narration_cues.json     # caption timings, one entry per sentence
+│   ├── narration_ca.mp3        # Catalan narration + narration_ca_cues.json
 │   ├── steps.wav / steps.json  # 14 footsteps as an audio sprite + offsets
 │   ├── steps/step_01…14.wav    # the same footsteps as separate files
 │   ├── spaces.json             # the 10 spaces of the plan (EN/CA names, model coords)
@@ -75,6 +77,7 @@ refugi307/
 │   ├── world.js       # model loading, generated floor, walkable grid, lamps, materials
 │   ├── textures.js    # procedural brick / rock / floor textures
 │   ├── audio.js       # Web Audio engine (convolver, footsteps, narration)
+│   ├── i18n.js        # English / Catalan interface strings
 │   ├── spaces.js      # in-world signs for the plan's spaces
 │   └── slides.js      # exit projections: arch fitting, slideshow, Ken Burns, crossfade
 ├── tools/build_assets.py   # regenerates assets.js, fonts.css and slides.js
@@ -102,6 +105,7 @@ Run `npm run build` again after changing anything in `src/` or `assets/`.
 | Stride length, walking speed | `updatePlayer()` in `src/main.js` |
 | Lamp brightness, spacing | `LAMP_CD` in `src/main.js`, `placeBulbs(…, spacing)` in `src/world.js` |
 | Sign texts and positions | `assets/spaces.json` |
+| Interface translations | `src/i18n.js` |
 | Sign fade distances | `SHOW_NEAR`, `HIDE_FAR` in `src/spaces.js` |
 | Projection: trigger distances, slide timing, zoom, pan | `ENTER_DIST`, `LEAVE_DIST`, `HOLD`, `FADE`, `ZOOM`, `PAN` in `src/slides.js` |
 | Add / replace photos | run `tools/process_slides.py` on a folder of images, then `npm run build` |
@@ -132,7 +136,7 @@ The model was 3 m high and ~2.4 m wide. It is rescaled to the documented dimensi
 
 On a web server the JPGs load directly; from disk they come from `slides.js`. Either way they load in the background after you enter the shelter.
 
-**Audio.** The IR is stereo, not B-format, so a plain `ConvolverNode` is the most faithful choice and ambisonic decoding would add nothing. The voice was synthesised with the open-source [Kokoro](https://github.com/hexgrad/kokoro) TTS model (Apache-2.0) and is fed to the convolver with a little dry signal for intelligibility. Footsteps were sliced automatically by onset detection.
+**Audio.** The IR is stereo, not B-format, so a plain `ConvolverNode` is the most faithful choice and ambisonic decoding would add nothing. The English voice was synthesised with the open-source [Kokoro](https://github.com/hexgrad/kokoro) TTS model (Apache-2.0). The Catalan voice was synthesised with [Piper](https://github.com/rhasspy/piper) and the *upc_pau* voice, trained on the UPC Festcat corpus. The Catalan text is a translation of the English MUHBA text. Both voices are fed to the convolver with a little dry signal for intelligibility. Footsteps were sliced automatically by onset detection.
 
 ## Credits
 
@@ -148,7 +152,8 @@ On a web server the JPGs load directly; from disk they come from `slides.js`. Ei
 - [three.js](https://threejs.org/) r170, MIT
 - [esbuild](https://esbuild.github.io/), MIT
 - [Stardos Stencil](https://fonts.google.com/specimen/Stardos+Stencil) and [IBM Plex Mono](https://github.com/IBM/plex), SIL Open Font License 1.1
-- Narration voice generated with [Kokoro-82M](https://github.com/hexgrad/kokoro), Apache-2.0
+- English narration voice generated with [Kokoro-82M](https://github.com/hexgrad/kokoro), Apache-2.0
+- Catalan narration voice generated with [Piper](https://github.com/rhasspy/piper) (MIT), voice *ca-upc_pau* trained on the [UPC Festcat corpus](https://collectivat.cat/asr#upc-festcat-tts-corpora) (CC BY-SA 3.0 ES)
 
 ## Licence
 
